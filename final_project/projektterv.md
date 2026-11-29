@@ -168,9 +168,10 @@ Minden ábra egy döntést készít elő.
 | Időzónák, nyári időszámítás | koordinátákból `timezonefinder`; a nyári időszámítás váltásainál óvatosan |
 | Gyenge eredmény (a késés nehezen jósolható) | nem kudarc: az érvelés számít, és a „mennyit lehet kihozni, és miért” a jó válasz |
 | Csak egy év adat | a szezonalitás egyszer látszik → korlát, kimondva |
-| Az ECP (Panama City Beach, FL) repülőtérnek nincs koordinátája az `airports.csv`-ben | az időzónát kézzel adjuk meg (US/Central); a térképen nem jelenik meg |
+| Az ECP (Panama City Beach, FL) repülőtérnek nincs koordinátája az `airports.csv`-ben | megoldva: a térképhez kézzel pótolva; időzóna nem kell, mert a gép előző járata ugyanarra a repülőtérre érkezik |
 | Hálaadás és karácsony csak a tesztben van | az „ünnep közelsége” jellemzőt csak a nyári ünnepekből (Memorial Day, július 4., Labor Day) tanulja a modell → a teszten bizonytalan, a korlátoknál kimondjuk |
-| Az időjárás-szerver (IEM) a felhőkörnyezetből most nem érhető el | a hálózati beállításban engedélyezni kell a `mesonet.agron.iastate.edu` címet; addig az időjárás nélküli modell készül el |
+| Az időjárás-szerver (IEM) a felhőkörnyezetből nem volt elérhető | megoldva: a `mesonet.agron.iastate.edu` engedélyezve a felhőkörnyezetben |
+| A lajstromjel a ténylegesen repült gépet mutatja (gépcsere) | a negatív fordulóidejű sorok „nincs” állapotba kerülnek; érzékenységvizsgálat a teszten (0,484 → 0,462 nélkülük) |
 
 ---
 
@@ -183,8 +184,8 @@ final_project/
 ├── .gitignore              ← a data/ mappa és a gyorsítótárak nem kerülnek a repóba
 ├── projektterv.md          ← ez a fájl
 ├── 01_eda.ipynb            ← adat-előkészítés + EDA (lefuttatva a valódi adaton)
-├── 02_idojaras.ipynb       ← időjárás letöltése és összekapcsolása
-├── 03_modell.ipynb         ← split, modell-létra, diagnosztika, visszacsatolás, teszt
+├── 02_idojaras.ipynb       ← időjárás letöltése és összekapcsolása (következik)
+├── 03_modell.ipynb         ← split, modell-létra, diagnosztika, visszacsatolás, hangolás, teszt (elkészült, időjárás nélkül)
 └── data/                   ← flights.csv, airports.csv, airlines.csv (a Kaggle-ről)
 ```
 
@@ -193,5 +194,5 @@ final_project/
 | Terv | ✅ |
 | EDA notebook | ✅ lefuttatva a valódi adaton, az értelmezések és az összefoglaló kitöltve |
 | Adat letöltése a Kaggle-ről | ✅ letöltve (a `data/` mappa nincs a repóban) |
-| Modellezés időjárás nélkül (`03_modell.ipynb`, 1–5. lépcső + hangolás) | ⏳ következik: ez önmagában is teljes, leadható eredmény |
+| Modellezés időjárás nélkül (`03_modell.ipynb`, 1–5. lépcső + hangolás) | ✅ teszt PR-AUC 0,484 [0,415–0,544] (gépcserés sorok nélkül 0,462); alapráta 0,126 |
 | Időjárás (`02_idojaras.ipynb`) és a 6. lépcső | ⏳ utána, ugyanazokon a foldokon, páros különbséggel |
