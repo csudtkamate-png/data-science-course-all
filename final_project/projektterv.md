@@ -91,11 +91,12 @@ Ha még a levegőben volt, csak az indulási késése ismert; ha még el sem ind
 - **Fő mutató: PR-AUC**, mert a késő járatok kisebbségben vannak (az arányt az EDA-ban mérjük), és a pozitív osztály a fontos.
 - Mellette: ROC-AUC, **kalibráció** (decilisek, Brier-pontszám), és **találati arány a legkockázatosabb 10%-ban** (a műveleti központ kapacitása).
 - **Döntés:** költségalapú küszöb (egy kihagyott késés X, egy téves riasztás Y dollár; érzékenység több arányra).
-- A pontosságot (accuracy) nem használjuk: a „semmi sem késik” modell is magas értéket érne el.
+- **Kötelező kiegészítők (a 4. házi szerint):** **kiegyensúlyozott pontosság** és **konfúziós mátrix** a választott küszöbnél. Mindkettő a meglévő out-of-fold jóslatokból számolódik, újratanítás nélkül.
+- A pontosságot (accuracy) nem használjuk: a „semmi sem késik” modell is ~86%-ot érne el (a késési arány a tanító időszakban 13,7%).
 
-**Mellékkérdés (regresszió):** MAE (fő), RMSE, és arányos hiba a késő járatokon.
+**Mellékkérdés (regresszió):** MAE (fő), RMSE, arányos hiba a késő járatokon (WAPE), és R² (csak kiegészítőként, a csapdáival együtt). Mivel log-célon tanítunk, **megmutatjuk a visszaalakítás torzítását** (a jósolt és a tényleges összes késett perc aránya).
 
-**Elfogadási szabály** (ugyanaz, mint az 5. házinál): egy változtatás akkor számít javulásnak, ha **minden foldon** javít, és az átlagos javulás **nagyobb, mint a foldok közti szórás**.
+**Elfogadási szabály:** az 5. házi a páros különbséget kéri foldonként ± szórással. Mi ennél szigorúbbak vagyunk: egy változtatás akkor számít javulásnak, ha **minden foldon** javít, és az átlagos javulás **nagyobb, mint a foldok közti szórás**.
 
 ---
 
@@ -142,6 +143,7 @@ Minden ábra egy döntést készít elő.
 4. **Random Forest** és **XGBoost**, ugyanazokkal a jellemzőkkel.
 5. **+ a gép előző járata** (továbbgyűrűzés).
 6. **+ időjárás** (cutoff-kori) → és a „tökéletes” időjárás mint felső korlát.
+7. **Hangolás** (a 4. házi szerint), gyorsan tartva: **csak a legjobb modell** (várhatóan XGBoost), **csak a ~150 ezer soros mintán**, kis véletlen keresés (~20 beállítás × 3 fold, korai leállítással; becslés: 10–30 perc 4 magon). Az eredményt olyan foldon ellenőrizzük, amelyet a keresés nem látott. A talált beállításokat elmentjük (`*.pkl`), így újrafuttatáskor nem fut le újra. A végső modell egyszer tanul a teljes tanító adaton. **Ha a hangolás nem javít többet a foldok közti szórásnál, az alapbeállítás marad.**
 
 **Szándékosan hibás kontroll:** egy modell a `DEPARTURE_DELAY`-jel. A „túl jó” szám (szivárgás) megmutatja, miért nem szabad használni.
 
@@ -153,6 +155,7 @@ Minden ábra egy döntést készít elő.
 - **Visszacsatolási kör:** a diagnosztikából egy hipotézis (például „a késés-láncot rosszul becsli”) → egy új jellemző → páros különbség foldonként ± szórás.
 - **Záró teszt egyszer:** nov.–dec., napi blokk-bootstrap konfidenciaintervallummal, összevetve az alapmodellel és a naiv szabállyal.
 - **Üzleti zárás:** a költségalapú küszöbnél hány késést fogunk meg, és mennyi téves riasztás árán; mennyit ér az időjárás-előrejelzés.
+- **Korlátok:** a végső notebook külön részében, legalább három őszinte mondatban (egy év adat; a törölt és elterelt járatok kimaradnak; a cutoff-kori *megfigyelt* időjárás nem valódi előrejelzés; a téli ünnepek a tanító időszakban nem szerepelnek).
 
 ---
 
@@ -165,6 +168,9 @@ Minden ábra egy döntést készít elő.
 | Időzónák, nyári időszámítás | koordinátákból `timezonefinder`; a nyári időszámítás váltásainál óvatosan |
 | Gyenge eredmény (a késés nehezen jósolható) | nem kudarc: az érvelés számít, és a „mennyit lehet kihozni, és miért” a jó válasz |
 | Csak egy év adat | a szezonalitás egyszer látszik → korlát, kimondva |
+| Az ECP (Panama City Beach, FL) repülőtérnek nincs koordinátája az `airports.csv`-ben | az időzónát kézzel adjuk meg (US/Central); a térképen nem jelenik meg |
+| Hálaadás és karácsony csak a tesztben van | az „ünnep közelsége” jellemzőt csak a nyári ünnepekből (Memorial Day, július 4., Labor Day) tanulja a modell → a teszten bizonytalan, a korlátoknál kimondjuk |
+| Az időjárás-szerver (IEM) a felhőkörnyezetből most nem érhető el | a hálózati beállításban engedélyezni kell a `mesonet.agron.iastate.edu` címet; addig az időjárás nélküli modell készül el |
 
 ---
 
@@ -187,5 +193,5 @@ final_project/
 | Terv | ✅ |
 | EDA notebook | ✅ lefuttatva a valódi adaton, az értelmezések és az összefoglaló kitöltve |
 | Adat letöltése a Kaggle-ről | ✅ letöltve (a `data/` mappa nincs a repóban) |
-| Időjárás | ⏳ |
-| Modellezés | ⏳ |
+| Modellezés időjárás nélkül (`03_modell.ipynb`, 1–5. lépcső + hangolás) | ⏳ következik: ez önmagában is teljes, leadható eredmény |
+| Időjárás (`02_idojaras.ipynb`) és a 6. lépcső | ⏳ utána, ugyanazokon a foldokon, páros különbséggel |
