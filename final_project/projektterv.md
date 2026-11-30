@@ -172,7 +172,7 @@ Minden ábra egy döntést készít elő.
 | Hálaadás és karácsony csak a tesztben van | az „ünnep közelsége” jellemzőt csak a nyári ünnepekből (Memorial Day, július 4., Labor Day) tanulja a modell → a teszten bizonytalan, a korlátoknál kimondjuk |
 | Az időjárás-szerver (IEM) a felhőkörnyezetből nem volt elérhető | megoldva: a `mesonet.agron.iastate.edu` engedélyezve a felhőkörnyezetben; a nem szárazföldi repülőterek ICAO-kóddal, az FCA GPI-ként; a PBI-hez nincs 2015-ös adat |
 | A lajstromjel a ténylegesen repült gépet mutatja (gépcsere, megszakadt lánc) | javítva: a modell nem tanul a szabálytalan sorokon, a kiértékelésben „nincs” állapottal maradnak; a pozitív fordulóidejű gépcsere felismerhetetlen (korlát) |
-| A rossz napokat a modell alulbecsli | részben javítva: az induló és a cél-repülőtér elmúlt órás késései (UTC, `timezonefinder`); a maradékra az időjárás a jelölt |
+| A rossz napokat a modell alulbecsli | részben javítva (repülőtéri és hálózati állapot, időjárás); a maradék a 2 órás horizont korlátja: a cutoff utáni 2 óra késéseinek ismeretével is csak 21,9% a 28,1% helyett (03_modell 8.4) |
 
 ---
 
@@ -195,6 +195,6 @@ final_project/
 | Terv | ✅ |
 | EDA notebook | ✅ lefuttatva a valódi adaton, az értelmezések és az összefoglaló kitöltve |
 | Adat letöltése a Kaggle-ről | ✅ letöltve (a `data/` mappa nincs a repóban) |
-| Modellezés (`03_modell.ipynb`, 1–6. lépcső + hangolás) | ✅ teszt PR-AUC **0,521** [0,442–0,585] időjárással, 0,481 nélküle; alapráta 0,126 |
-| Mellékkérdés: hány percet késik? (`03_modell.ipynb`, 11. fejezet) | ✅ teszt R² 0,18 (nyers XGBoost); MAE 8,54 a „0 perc” 9,30-ával szemben; az MAE itt félrevezető (a medián 0) |
+| Modellezés (`03_modell.ipynb`, 1–6. lépcső + hangolás) | ✅ teszt PR-AUC **0,521** [0,442–0,586] időjárással, 0,479 nélküle; alapráta 0,126. A hangolás három mintán sem javít; a teljes tanító adat +0,008 |
+| Mellékkérdés: hány percet késik? (`03_modell.ipynb`, 11. fejezet) | ✅ teszt R² 0,18 (nyers XGBoost; a kétrészes modell és a Tweedie p = 1,2 sem jobb érdemben); MAE 8,54 a „0 perc” 9,30-ával szemben; az MAE itt félrevezető (a medián 0) |
 | Időjárás (`02_idojaras.ipynb`) és a 6. lépcső | ✅ 155/156 repülőtér (a PBI-nek nincs adata); a cutoffkori időjárás +0,016 PR-AUC a foldokon, +0,04 a teszten; a tökéletes előrejelzés felső korlátja +0,05 |
