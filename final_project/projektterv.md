@@ -30,7 +30,7 @@ plusz repülőtéri óránkénti időjárás (Iowa Environmental Mesonet, ASOS/M
 | `airports.csv` | repülőtér-kód, név, város, állam, ország, koordináták | kicsi |
 | `airlines.csv` | 14 légitársaság kódja és neve | kicsi |
 
-**A Delta-részhalmaz:** a járatok kb. 15%-a, **~870 ezer járat** (a pontos számot az előkészítés után írjuk be).
+**A Delta-részhalmaz:** a járatok 15,1%-a, **875 881 járat** (ebből a tanító időszakban, jan.–szept. 657 462; a 15 percnél nagyobb érkezési késés aránya itt 13,7%).
 Miért a Delta? Kezelhető méret, és **megmarad a gépek teljes útja**, ami a késés-tovagyűrűzéshez kell. Az atlantai központ miatt az időjárás hatása is jól látszik.
 
 **Időjárás:** IEM ASOS/METAR (https://mesonet.agron.iastate.edu/request/download.phtml), ingyenes, bejelentkezés nélkül. Óránkénti mérés repülőterenként,
@@ -38,7 +38,7 @@ ugyanazzal a hárombetűs kóddal, mint a járatadat. Kipróbálva: `ATL`, 2015-
 
 **Ismert buktatók:**
 - Az időpontok **helyi időben** vannak, ÓÓPP formátumban (`0545`); a `2400` érték éjfélt jelöl.
-- Az **októberi** járatoknál a repülőtér-kódok (tudomásunk szerint) számok, nem IATA-kódok → az október a tanító és a teszt közötti résbe kerül, a modellezésből kimarad.
+- Az **októberi** járatoknál a repülőtér-kódok számok, nem IATA-kódok (az EDA szerint a Delta októberi járatainak 100%-ánál, más hónapban egyszer sem) → az október a tanító és a teszt közötti résbe kerül, a modellezésből kimarad.
 - A törölt és elterelt járatoknak nincs érkezési késésük → a fő elemzésből kimaradnak, de az EDA-ban külön megnézzük őket.
 
 ---
@@ -91,11 +91,12 @@ Ha még a levegőben volt, csak az indulási késése ismert; ha még el sem ind
 - **Fő mutató: PR-AUC**, mert a késő járatok kisebbségben vannak (az arányt az EDA-ban mérjük), és a pozitív osztály a fontos.
 - Mellette: ROC-AUC, **kalibráció** (decilisek, Brier-pontszám), és **találati arány a legkockázatosabb 10%-ban** (a műveleti központ kapacitása).
 - **Döntés:** költségalapú küszöb (egy kihagyott késés X, egy téves riasztás Y dollár; érzékenység több arányra).
-- A pontosságot (accuracy) nem használjuk: a „semmi sem késik” modell is magas értéket érne el.
+- **Kötelező kiegészítők (a 4. házi szerint):** **kiegyensúlyozott pontosság** és **konfúziós mátrix** a választott küszöbnél. Mindkettő a meglévő out-of-fold jóslatokból számolódik, újratanítás nélkül.
+- A pontosságot (accuracy) nem használjuk: a „semmi sem késik” modell is ~86%-ot érne el (a késési arány a tanító időszakban 13,7%).
 
-**Mellékkérdés (regresszió):** MAE (fő), RMSE, és arányos hiba a késő járatokon.
+**Mellékkérdés (regresszió):** MAE (fő), RMSE, arányos hiba a késő járatokon (WAPE), és R² (csak kiegészítőként, a csapdáival együtt). Mivel log-célon tanítunk, **megmutatjuk a visszaalakítás torzítását** (a jósolt és a tényleges összes késett perc aránya).
 
-**Elfogadási szabály** (ugyanaz, mint az 5. házinál): egy változtatás akkor számít javulásnak, ha **minden foldon** javít, és az átlagos javulás **nagyobb, mint a foldok közti szórás**.
+**Elfogadási szabály:** az 5. házi a páros különbséget kéri foldonként ± szórással. Mi ennél szigorúbbak vagyunk: egy változtatás akkor számít javulásnak, ha **minden foldon** javít, és az átlagos javulás **nagyobb, mint a foldok közti szórás**.
 
 ---
 
@@ -142,6 +143,7 @@ Minden ábra egy döntést készít elő.
 4. **Random Forest** és **XGBoost**, ugyanazokkal a jellemzőkkel.
 5. **+ a gép előző járata** (továbbgyűrűzés).
 6. **+ időjárás** (cutoff-kori) → és a „tökéletes” időjárás mint felső korlát.
+7. **Hangolás** (a 4. házi szerint), gyorsan tartva: **csak a legjobb modell** (várhatóan XGBoost), **csak a ~150 ezer soros mintán**, kis véletlen keresés (~20 beállítás × 3 fold, korai leállítással; becslés: 10–30 perc 4 magon). Az eredményt olyan foldon ellenőrizzük, amelyet a keresés nem látott. A talált beállításokat elmentjük (`*.pkl`), így újrafuttatáskor nem fut le újra. A végső modell egyszer tanul a teljes tanító adaton. **Ha a hangolás nem javít többet a foldok közti szórásnál, az alapbeállítás marad.**
 
 **Szándékosan hibás kontroll:** egy modell a `DEPARTURE_DELAY`-jel. A „túl jó” szám (szivárgás) megmutatja, miért nem szabad használni.
 
@@ -153,6 +155,7 @@ Minden ábra egy döntést készít elő.
 - **Visszacsatolási kör:** a diagnosztikából egy hipotézis (például „a késés-láncot rosszul becsli”) → egy új jellemző → páros különbség foldonként ± szórás.
 - **Záró teszt egyszer:** nov.–dec., napi blokk-bootstrap konfidenciaintervallummal, összevetve az alapmodellel és a naiv szabállyal.
 - **Üzleti zárás:** a költségalapú küszöbnél hány késést fogunk meg, és mennyi téves riasztás árán; mennyit ér az időjárás-előrejelzés.
+- **Korlátok:** a végső notebook külön részében, legalább három őszinte mondatban (egy év adat; a törölt és elterelt járatok kimaradnak; a cutoff-kori *megfigyelt* időjárás nem valódi előrejelzés; a téli ünnepek a tanító időszakban nem szerepelnek).
 
 ---
 
@@ -162,9 +165,14 @@ Minden ábra egy döntést készít elő.
 |---|---|
 | Lassú tanítás (~600 ezer tanító sor) | a kísérletek mintán futnak (~150 ezer sor), korai leállítás; a végső modell a teljes adaton |
 | Memória | darabos beolvasás, csak a szükséges oszlopok, kisebb adattípusok, mentés pickle-be |
-| Időzónák, nyári időszámítás | koordinátákból `timezonefinder`; a nyári időszámítás váltásainál óvatosan |
+| Időzónák, nyári időszámítás | koordinátákból `timezonefinder` + `zoneinfo`, napi pontossággal; a gép előző járatához nem kell (ugyanaz a repülőtér) |
 | Gyenge eredmény (a késés nehezen jósolható) | nem kudarc: az érvelés számít, és a „mennyit lehet kihozni, és miért” a jó válasz |
 | Csak egy év adat | a szezonalitás egyszer látszik → korlát, kimondva |
+| Az ECP (Panama City Beach, FL) repülőtérnek nincs koordinátája az `airports.csv`-ben | megoldva: a térképhez kézzel pótolva; időzóna nem kell, mert a gép előző járata ugyanarra a repülőtérre érkezik |
+| Hálaadás és karácsony csak a tesztben van | az „ünnep közelsége” jellemzőt csak a nyári ünnepekből (Memorial Day, július 4., Labor Day) tanulja a modell → a teszten bizonytalan, a korlátoknál kimondjuk |
+| Az időjárás-szerver (IEM) a felhőkörnyezetből nem volt elérhető | megoldva: a `mesonet.agron.iastate.edu` engedélyezve a felhőkörnyezetben; a nem szárazföldi repülőterek ICAO-kóddal, az FCA GPI-ként; a PBI-hez nincs 2015-ös adat |
+| A lajstromjel a ténylegesen repült gépet mutatja (gépcsere, megszakadt lánc) | javítva: a modell nem tanul a szabálytalan sorokon, a kiértékelésben „nincs” állapottal maradnak; a pozitív fordulóidejű gépcsere felismerhetetlen (korlát) |
+| A rossz napokat a modell alulbecsli | részben javítva (repülőtéri és hálózati állapot, időjárás); a maradék a 2 órás horizont korlátja: a cutoff utáni 2 óra késéseinek ismeretével is csak 21,9% a 28,1% helyett (03_modell 8.4) |
 
 ---
 
@@ -176,16 +184,17 @@ Repó: https://github.com/csudtkamate-png/data-science-course-all (a `final_proj
 final_project/
 ├── .gitignore              ← a data/ mappa és a gyorsítótárak nem kerülnek a repóba
 ├── projektterv.md          ← ez a fájl
-├── 01_eda.ipynb            ← adat-előkészítés + EDA (elkészült, az adatra vár)
-├── 02_idojaras.ipynb       ← időjárás letöltése és összekapcsolása
-├── 03_modell.ipynb         ← split, modell-létra, diagnosztika, visszacsatolás, teszt
+├── 01_eda.ipynb            ← adat-előkészítés + EDA (lefuttatva a valódi adaton)
+├── 02_idojaras.ipynb       ← időjárás letöltése, óránkénti tábla, időjárás-EDA és hipotézisvizsgálat (elkészült)
+├── 03_modell.ipynb         ← split, modell-létra (időjárással), diagnosztika, visszacsatolás, hangolás, teszt, perc-regresszió (elkészült)
 └── data/                   ← flights.csv, airports.csv, airlines.csv (a Kaggle-ről)
 ```
 
 | Lépés | Állapot |
 |---|---|
 | Terv | ✅ |
-| EDA notebook | ✅ megírva, kitalált mintán tesztelve; az igazi adatra vár |
-| Adat letöltése a Kaggle-ről | ⏳ bejelentkezés kell |
-| Időjárás | ⏳ |
-| Modellezés | ⏳ |
+| EDA notebook | ✅ lefuttatva a valódi adaton, az értelmezések és az összefoglaló kitöltve |
+| Adat letöltése a Kaggle-ről | ✅ letöltve (a `data/` mappa nincs a repóban) |
+| Modellezés (`03_modell.ipynb`, 1–6. lépcső + hangolás) | ✅ teszt PR-AUC **0,521** [0,442–0,586] időjárással, 0,479 nélküle; alapráta 0,126. A hangolás három mintán sem javít; a teljes tanító adat +0,008 |
+| Mellékkérdés: hány percet késik? (`03_modell.ipynb`, 11. fejezet) | ✅ teszt R² 0,18 (nyers XGBoost; a kétrészes modell és a Tweedie p = 1,2 sem jobb érdemben); MAE 8,54 a „0 perc” 9,30-ával szemben; az MAE itt félrevezető (a medián 0) |
+| Időjárás (`02_idojaras.ipynb`) és a 6. lépcső | ✅ 155/156 repülőtér (a PBI-nek nincs adata); a cutoffkori időjárás +0,016 PR-AUC a foldokon, +0,04 a teszten; a tökéletes előrejelzés felső korlátja +0,05 |
