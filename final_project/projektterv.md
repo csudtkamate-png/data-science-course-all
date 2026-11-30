@@ -196,4 +196,5 @@ final_project/
 | EDA notebook | ✅ lefuttatva a valódi adaton, az értelmezések és az összefoglaló kitöltve |
 | Adat letöltése a Kaggle-ről | ✅ letöltve (a `data/` mappa nincs a repóban) |
 | Modellezés időjárás nélkül (`03_modell.ipynb`, 1–5. lépcső + hangolás) | ✅ teszt PR-AUC 0,481 [0,404–0,548] a szivárgás javítása után (szabályos sorokon 0,479); alapráta 0,126 |
+| Mellékkérdés: hány percet késik? (`03_modell.ipynb`, 11. fejezet) | ✅ teszt R² 0,15 (nyers XGBoost); MAE 8,66 a „0 perc” 9,30-ával szemben; az MAE itt félrevezető (a medián 0) |
 | Időjárás (`02_idojaras.ipynb`) és a 6. lépcső | ⏳ utána, ugyanazokon a foldokon, páros különbséggel |
