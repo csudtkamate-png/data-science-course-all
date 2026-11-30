@@ -165,13 +165,14 @@ Minden ábra egy döntést készít elő.
 |---|---|
 | Lassú tanítás (~600 ezer tanító sor) | a kísérletek mintán futnak (~150 ezer sor), korai leállítás; a végső modell a teljes adaton |
 | Memória | darabos beolvasás, csak a szükséges oszlopok, kisebb adattípusok, mentés pickle-be |
-| Időzónák, nyári időszámítás | koordinátákból `timezonefinder`; a nyári időszámítás váltásainál óvatosan |
+| Időzónák, nyári időszámítás | koordinátákból `timezonefinder` + `zoneinfo`, napi pontossággal; a gép előző járatához nem kell (ugyanaz a repülőtér) |
 | Gyenge eredmény (a késés nehezen jósolható) | nem kudarc: az érvelés számít, és a „mennyit lehet kihozni, és miért” a jó válasz |
 | Csak egy év adat | a szezonalitás egyszer látszik → korlát, kimondva |
 | Az ECP (Panama City Beach, FL) repülőtérnek nincs koordinátája az `airports.csv`-ben | megoldva: a térképhez kézzel pótolva; időzóna nem kell, mert a gép előző járata ugyanarra a repülőtérre érkezik |
 | Hálaadás és karácsony csak a tesztben van | az „ünnep közelsége” jellemzőt csak a nyári ünnepekből (Memorial Day, július 4., Labor Day) tanulja a modell → a teszten bizonytalan, a korlátoknál kimondjuk |
 | Az időjárás-szerver (IEM) a felhőkörnyezetből nem volt elérhető | megoldva: a `mesonet.agron.iastate.edu` engedélyezve a felhőkörnyezetben |
-| A lajstromjel a ténylegesen repült gépet mutatja (gépcsere) | a negatív fordulóidejű sorok „nincs” állapotba kerülnek; érzékenységvizsgálat a teszten (0,484 → 0,462 nélkülük) |
+| A lajstromjel a ténylegesen repült gépet mutatja (gépcsere, megszakadt lánc) | javítva: a modell nem tanul a szabálytalan sorokon, a kiértékelésben „nincs” állapottal maradnak; a pozitív fordulóidejű gépcsere felismerhetetlen (korlát) |
+| A rossz napokat a modell alulbecsli | részben javítva: az induló és a cél-repülőtér elmúlt órás késései (UTC, `timezonefinder`); a maradékra az időjárás a jelölt |
 
 ---
 
@@ -194,5 +195,5 @@ final_project/
 | Terv | ✅ |
 | EDA notebook | ✅ lefuttatva a valódi adaton, az értelmezések és az összefoglaló kitöltve |
 | Adat letöltése a Kaggle-ről | ✅ letöltve (a `data/` mappa nincs a repóban) |
-| Modellezés időjárás nélkül (`03_modell.ipynb`, 1–5. lépcső + hangolás) | ✅ teszt PR-AUC 0,484 [0,415–0,544] (gépcserés sorok nélkül 0,462); alapráta 0,126 |
+| Modellezés időjárás nélkül (`03_modell.ipynb`, 1–5. lépcső + hangolás) | ✅ teszt PR-AUC 0,481 [0,404–0,548] a szivárgás javítása után (szabályos sorokon 0,479); alapráta 0,126 |
 | Időjárás (`02_idojaras.ipynb`) és a 6. lépcső | ⏳ utána, ugyanazokon a foldokon, páros különbséggel |
