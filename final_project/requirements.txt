@@ -1,0 +1,13 @@
+# A záró projekt csomagjai (kipróbálva: Python 3.13)
+pandas>=3.0
+numpy>=2.5
+matplotlib>=3.11
+scipy>=1.18
+scikit-learn>=1.9
+xgboost>=3.4
+timezonefinder>=9.2
+jupyter
+nbformat>=5.11
+nbconvert>=7.17
+ipykernel>=7.4
+kaggle
