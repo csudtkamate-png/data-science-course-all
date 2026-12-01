@@ -186,7 +186,11 @@ final_project/
 ├── projektterv.md          ← ez a fájl
 ├── 01_eda.ipynb            ← adat-előkészítés + EDA (lefuttatva a valódi adaton)
 ├── 02_idojaras.ipynb       ← időjárás letöltése, óránkénti tábla, időjárás-EDA és hipotézisvizsgálat (elkészült)
-├── 03_modell.ipynb         ← split, modell-létra (időjárással), diagnosztika, visszacsatolás, hangolás, teszt, perc-regresszió (elkészült)
+├── 03_modell.ipynb         ← split, modell-létra (időjárással), diagnosztika, visszacsatolás, hangolás, szivárgás-ellenőrzés, teszt, sodródás, döntési kártya, perc-regresszió (elkészült)
+├── osszefoglalo.md         ← egyoldalas összefoglaló a kulcsábrákkal
+├── abrak/                  ← az összefoglaló ábrái (a notebookok mentik)
+├── README.md               ← futtatási útmutató
+├── requirements.txt        ← a szükséges csomagok
 └── data/                   ← flights.csv, airports.csv, airlines.csv (a Kaggle-ről)
 ```
 
@@ -198,3 +202,4 @@ final_project/
 | Modellezés (`03_modell.ipynb`, 1–6. lépcső + hangolás) | ✅ teszt PR-AUC **0,521** [0,442–0,586] időjárással, 0,479 nélküle; alapráta 0,126. A hangolás három mintán sem javít; a teljes tanító adat +0,008 |
 | Mellékkérdés: hány percet késik? (`03_modell.ipynb`, 11. fejezet) | ✅ teszt R² 0,18 (nyers XGBoost; a kétrészes modell és a Tweedie p = 1,2 sem jobb érdemben); MAE 8,54 a „0 perc” 9,30-ával szemben; az MAE itt félrevezető (a medián 0) |
 | Időjárás (`02_idojaras.ipynb`) és a 6. lépcső | ✅ 155/156 repülőtér (a PBI-nek nincs adata); a cutoffkori időjárás +0,016 PR-AUC a foldokon, +0,04 a teszten; a tökéletes előrejelzés felső korlátja +0,05 |
+| Ábrák a 3. óra szabályai szerint, összefoglaló, döntési kártya | ✅ állító címek, forrássor, magyar számformátum, közvetlen címkék; `osszefoglalo.md`, `README.md`, `requirements.txt`; döntési kártya: 36% költségmegtakarítás (4:1) |
