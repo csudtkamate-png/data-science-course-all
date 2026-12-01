@@ -2,3 +2,4 @@ data/
 *.pkl
 *.parquet
 .ipynb_checkpoints/
+eloadas_*

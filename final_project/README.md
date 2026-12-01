@@ -11,8 +11,6 @@
 | `02_idojaras.ipynb` | repülőtéri időjárás letöltése (IEM ASOS/METAR), óránkénti tábla, időjárás-EDA, hipotézisvizsgálat | ~2 perc (az első futás a letöltés miatt ~10 perc) |
 | `03_modell.ipynb` | modell-létra, költségalapú küszöb, diagnosztika, négy visszacsatolási kör, hangolás, szivárgás-ellenőrzés, záró teszt, sodródás, döntési kártya, perc-regresszió | ~15 perc |
 | `osszefoglalo.md` | egyoldalas összefoglaló a kulcsábrákkal (`abrak/`) | |
-| `eloadas_10perc.pdf` (`.md`) | **10 perces előadás**: 9 rész időkerettel, „Mondd el” pontok, a számok jelentése, ábrák, várható kérdések | |
-| `eloadas_vazlat.md` | részletes, 19 diás előadás-vázlat: mit mondj, a számok és mit jelentenek, fogalomtár, várható kérdések | |
 | `projektterv.md` | a projekt terve és állapota | |
 | `requirements.txt` | a szükséges csomagok | |
 
